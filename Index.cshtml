@@ -1,0 +1,231 @@
+﻿@model IEnumerable<_2026_SistemaVenta.Models.Producto>
+
+@{
+    ViewData["Title"] = "Index";
+    Layout = "_Layout";
+}
+
+<h1>Productos</h1>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>@Html.DisplayNameFor(m => m.IdProducto)</th>
+            <th>Imagen</th>
+            <th>@Html.DisplayNameFor(m => m.CodigoBarra)</th>
+            <th>@Html.DisplayNameFor(m => m.Marca)</th>
+            <th>@Html.DisplayNameFor(m => m.Descripcion)</th>
+            <th>@Html.DisplayNameFor(m => m.IdCategoriaNavigation)</th>
+            <th>@Html.DisplayNameFor(m => m.Stock)</th>
+            <th>@Html.DisplayNameFor(m => m.Precio)</th>
+            <th>@Html.DisplayNameFor(m => m.Habilitado)</th>
+            <th>Acciones</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            string rutaFoto = string.IsNullOrEmpty(item.UrlImagen)
+            ? "~/FotosUsuarios/No-foto.jpg"
+            : "~/FotosUsuarios/" + item.UrlImagen;
+
+            <tr>
+                <td>@item.IdProducto</td>
+                <td>
+                    <img src="@Url.Content(rutaFoto)"
+                         alt="Foto de @item.Descripcion"
+                         style="width:40px; height:40px; object-fit:cover;" />
+                </td>
+                <td>@item.CodigoBarra</td>
+                <td>@item.Marca</td>
+                <td>@item.Descripcion</td>
+                <td>@item.IdCategoriaNavigation?.Descripcion</td>
+                <td>@item.Stock</td>
+                <td>@item.Precio</td>
+                <td>@item.Habilitado</td>
+                <td>
+                    <button type="button"
+                            class="btn btn-primary btn-sm btn-edit"
+                            data-id="@item.IdProducto"
+                            data-codigo="@item.CodigoBarra"
+                            data-marca="@item.Marca"
+                            data-descripcion="@item.Descripcion"
+                            data-categoria="@item.IdCategoria"
+                            data-stock="@item.Stock"
+                            data-precio="@item.Precio"
+                            data-habilitado="@item.Habilitado"
+                            data-imagen="@Url.Content(rutaFoto)"
+                            data-bs-toggle="modal"
+                            data-bs-target="#modalData">
+                        <i class="fas fa-edit"></i> Editar
+                    </button>
+                    |
+                    <a asp-action="Details" asp-route-id="@item.IdProducto">Detalles</a> |
+                    <a asp-action="Delete" asp-route-id="@item.IdProducto">Eliminar</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<!-- Modal único -->
+<div class="modal fade" id="modalData" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h6>Detalle Producto</h6>
+                <button class="btn-close" type="button" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <!-- Columna izquierda: formulario -->
+                    <div class="col-md-8">
+                        <form id="formProducto" enctype="multipart/form-data">
+                            <input type="hidden" id="txtId" name="IdProducto" />
+
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="txtCodigoBarra">Código Barra</label>
+                                        <input type="text" class="form-control" id="txtCodigoBarra" name="CodigoBarra" />
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="txtMarca">Marca</label>
+                                        <input type="text" class="form-control" id="txtMarca" name="Marca" />
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="txtDescripcion">Descripción</label>
+                                <input type="text" class="form-control" id="txtDescripcion" name="Descripcion" />
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="cboCategoria">Categoría</label>
+                                        <select class="form-select" id="cboCategoria" name="IdCategoria">
+                                            <option value="0">Seleccionar</option>
+                                            @foreach (var cat in ViewBag.IdCategoria as SelectList)
+                                            {
+                                                <option value="@cat.Value">@cat.Text</option>
+                                            }
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="txtStock">Stock</label>
+                                        <input type="number" class="form-control" id="txtStock" name="Stock" />
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="txtPrecio">Precio</label>
+                                        <input type="number" class="form-control" id="txtPrecio" name="Precio" />
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="cboEstado">Estado</label>
+                                        <select class="form-select" id="cboEstado" name="Habilitado">
+                                            <option value="true">Habilitado</option>
+                                            <option value="false">No habilitado</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="txtImagen">Imagen</label>
+                                <input type="file" class="form-control" id="txtImagen" name="ArchivoImagen" />
+                            </div>
+
+                            <div class="form-group mt-3">
+                                <button type="button" id="btnGuardar" class="btn btn-primary">
+                                    <i class="fas fa-save"></i> Guardar
+                                </button>
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                                    <i class="fas fa-times"></i> Cancelar
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Columna derecha: imagen -->
+                    <div class="col-md-4 text-center">
+                        <label>Foto del producto</label>
+                        <img id="imgProducto"
+                             alt="Foto del producto"
+                             class="img-fluid border rounded mt-2"
+                             style="width:200px; height:200px; object-fit:cover;" />
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/vendor/datatables/jquery.dataTables.min.js"></script>
+    <script src="~/vendor/datatables/dataTables.bootstrap4.min.js"></script>
+
+        <script>
+            $(document).ready(function () {
+                $('.table').DataTable({
+                    paging: true,
+                    pageLength: 5,
+                    lengthMenu: [5, 10, 25, 50],
+                    searching: true,
+                    ordering: true,
+                    info: true,
+                    language: {
+                        url: "//cdn.datatables.net/plug-ins/1.13.6/i18n/es-ES.json"
+                    }
+                });
+            });
+
+            // Al abrir modal, rellenar campos
+            $('.btn-edit').on('click', function () {
+                $('#txtId').val($(this).data('id'));
+                $('#txtCodigoBarra').val($(this).data('codigo'));
+                $('#txtMarca').val($(this).data('marca'));
+                $('#txtDescripcion').val($(this).data('descripcion'));
+                $('#cboCategoria').val($(this).data('categoria'));
+                $('#txtStock').val($(this).data('stock'));
+                $('#txtPrecio').val($(this).data('precio'));
+                $('#cboEstado').val($(this).data('habilitado') ? "true" : "false");
+                $('#imgProducto').attr('src', $(this).data('imagen'));
+            });
+
+            // Guardar vía AJAX
+            $('#btnGuardar').on('click', function () {
+                var formData = new FormData($('#formProducto')[0]);
+                $.ajax({
+                    url: '/Producto/Edit',
+                    type: 'POST',
+                    data: formData,
+                    processData: false,
+                    contentType: false,
+                    success: function (resp) {
+                        if (resp.success) {
+                            alert(resp.message);
+                            $('#modalData').modal('hide');
+                            location.reload();
+                        } else {
+                            alert(resp.message);
+                        }
+                    },
+                    error: function () {
+                        alert('Error al guardar');
+                    }
+                });
+            });
+        </script>
+    }
